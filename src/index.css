@@ -19,3 +19,4 @@ button, input, textarea { font: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
 button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid rgb(104 95 224 / 25%); outline-offset: 2px; }
 ::selection { color: #302b68; background: #e3e0ff; }
+
