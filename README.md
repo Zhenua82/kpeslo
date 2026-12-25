@@ -30,7 +30,7 @@
 
 ### Frontend
 - **React + Vite**
-- **Vercel Hobby** — выбранный хостинг frontend
+- **GitHub Pages** — хостинг самостоятельного frontend
 
 ### Звонки
 - **WebRTC** — аудио/видео
@@ -43,7 +43,7 @@
 
 ### Hosting и внешние сервисы
 - **Render Free** — выбранный хостинг backend (с учётом ограничений бесплатного тарифа)
-- **Vercel Hobby** — выбранный хостинг frontend
+- **GitHub Pages** — хостинг самостоятельного frontend
 - **Cloudinary Free** — выбранное хранилище фотографий и файлов
 - **Neon Free** — выбранная PostgreSQL-база данных для production
 
@@ -1180,3 +1180,14 @@ const REGISTRATION_ENABLED = false;
 ```
 
 After changing the switch, run `npm run lint` and `npm run build`, then commit and push the change to trigger a new Vercel deployment. Production frontend: https://kpeslo.vercel.app/.
+
+
+## Stage 1 — самостоятельный frontend на GitHub Pages
+
+Репозиторий `Zhenua82/kpeslo` содержит только frontend; backend остаётся в `beseda` на Render.
+Публикация: https://zhenua82.github.io/kpeslo/ . Vite base: `/kpeslo/`.
+Workflow `.github/workflows/pages.yml` проверяет lint, собирает и публикует `dist` при push в `master` или вручную. В Settings → Pages выберите GitHub Actions.
+Production API: `https://beseda-3xk7.onrender.com` (переменная сборки `VITE_API_BASE_URL`).
+На backend добавьте origin `https://zhenua82.github.io` в CORS, CSRF trusted и WebSocket allowed origins (без `/kpeslo/`). Сохраните нужные старые origins.
+Service Worker и Push работают в пределах `/kpeslo/`; разрешение и подписка для нового origin оформляются заново. Данные и аккаунты backend не меняются.
+Локально: `npm ci`, `npm run dev`, `npm run lint`, `npm run build`. Для локального API при необходимости задайте `VITE_API_BASE_URL` в `.env.local`.

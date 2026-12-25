@@ -176,7 +176,7 @@ function AuthScreen({ onAuthenticated }) {
   return (
     <main className="auth-page">
       <section className="auth-card">
-        <div className="brand-lockup"><img className="brand-icon" src="/kpeslo-icon.png" alt="" /><span>KPESLO</span></div>
+        <div className="brand-lockup"><img className="brand-icon" src={`${import.meta.env.BASE_URL}kpeslo-icon.png`} alt="" /><span>KPESLO</span></div>
         <h1>{mode === 'login' ? 'С возвращением' : 'Создать аккаунт'}</h1>
         <p className="auth-subtitle">{mode === 'login' ? 'Войдите, чтобы продолжить общение' : 'Присоединяйтесь к своим собеседникам'}</p>
         <div className="auth-tabs" role="tablist" aria-label="Авторизация">
@@ -511,7 +511,7 @@ function Messenger({ user, onLogout, onSessionExpired, onUserUpdated }) {
         return false;
       }
 
-      const registration = await navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" });
+      const registration = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL, updateViaCache: "none" });
       let subscription = await registration.pushManager.getSubscription();
       if (!subscription) {
         const padding = "=".repeat((4 - (config.vapid_public_key.length % 4)) % 4);
@@ -563,13 +563,13 @@ function Messenger({ user, onLogout, onSessionExpired, onUserUpdated }) {
     setPushBusy(true);
     setPushError('');
     try {
-      const registration = await navigator.serviceWorker.getRegistration('/');
+      const registration = await navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL);
       const subscription = await registration?.pushManager.getSubscription();
       if (subscription) {
         await pushApi.removeSubscription(subscription.endpoint);
         await subscription.unsubscribe();
       }
-      const serviceWorker = await navigator.serviceWorker.getRegistration('/');
+      const serviceWorker = await navigator.serviceWorker.getRegistration(import.meta.env.BASE_URL);
       serviceWorker?.active?.postMessage({ type: 'clear_push_sync' });
       setPushState('disabled');
     } catch (err) {
@@ -1528,7 +1528,7 @@ function Messenger({ user, onLogout, onSessionExpired, onUserUpdated }) {
     <main className="messenger-shell">
       <aside className={`sidebar${mobileChatOpen ? ' sidebar-hidden-mobile' : ''}`}>
         <header className="sidebar-header">
-          <div className="brand-lockup"><img className="brand-icon" src="/kpeslo-icon.png" alt="" /><span>KPESLO</span></div>
+          <div className="brand-lockup"><img className="brand-icon" src={`${import.meta.env.BASE_URL}kpeslo-icon.png`} alt="" /><span>KPESLO</span></div>
           <button className="icon-button" type="button" title="Выйти из аккаунта" aria-label="Выйти из аккаунта" onClick={onLogout}>↗</button>
         </header>
         <button type="button" className="profile-strip profile-strip-button" onClick={() => { setProfileUsername(user.username || ''); setProfileEmail(user.email || ''); setProfileBirthDate(user.date_of_birth || ''); setProfileAbout(user.about_me || ''); setProfilePhoto(null); setRemoveProfilePhoto(false); setProfileError(''); setShowProfile(true); }}><Avatar name={user.username} photoUrl={user.photo_url} /><span className="profile-copy"><strong>{user.username}</strong><span>Мой профиль · изменить</span></span><span className="online-dot" title="В сети" /></button>
@@ -1767,7 +1767,7 @@ function App() {
     }
   }
 
-  if (checkingSession) return <main className="boot-screen"><img className="brand-icon" src="/kpeslo-icon.png" alt="" /><span>Открываем KPESLO…</span></main>;
+  if (checkingSession) return <main className="boot-screen"><img className="brand-icon" src={`${import.meta.env.BASE_URL}kpeslo-icon.png`} alt="" /><span>Открываем KPESLO…</span></main>;
   if (!user) return <><AuthScreen onAuthenticated={(nextUser) => { setUser(nextUser); setSessionError(''); }} />{sessionError && <div className="auth-global-error" role="alert">{sessionError}</div>}</>;
   return <><Messenger user={user} onLogout={logout} onSessionExpired={expireSession} onUserUpdated={setUser} />{loggingOut && <div className="logout-overlay">Завершаем сеанс…</div>}{sessionError && <div className="auth-global-error" role="alert">{sessionError}<button type="button" onClick={() => setSessionError('')}>×</button></div>}</>;
 }

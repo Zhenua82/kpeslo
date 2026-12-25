@@ -1,6 +1,8 @@
 const DEFAULT_API_BASE_URL = window.location.hostname === '040v8wcp-5173.euw.devtunnels.ms'
   ? 'https://040v8wcp-8000.euw.devtunnels.ms'
-  : 'http://localhost:8000';
+  : import.meta.env.PROD
+    ? 'https://beseda-3xk7.onrender.com'
+    : 'http://localhost:8000';
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || DEFAULT_API_BASE_URL).replace(/\/$/, '');
 const AUTH_TOKEN_KEY = 'beseda_access_token';
 

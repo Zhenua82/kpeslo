@@ -130,8 +130,8 @@ self.addEventListener('push', (event) => {
   const isCall = payload.data?.type === 'incoming_call';
   const options = {
     body: payload.body || 'Новое уведомление',
-    icon: payload.icon || '/kpeslo-icon.png',
-    badge: payload.badge || '/kpeslo-icon.png',
+    icon: new URL('kpeslo-icon.png', self.registration.scope).href,
+    badge: new URL('kpeslo-icon.png', self.registration.scope).href,
     tag: payload.tag || (isCall && payload.data?.call_id ? `beseda-call-${payload.data.call_id}` : 'beseda-notification'),
     renotify: Boolean(payload.renotify),
     requireInteraction: isCall,
@@ -157,7 +157,13 @@ self.addEventListener('notificationclick', (event) => {
 
   const data = event.notification.data || {};
   const action = event.action || 'open';
-  let targetUrl = data.url || '/';
+  // Backend notification URLs may be rooted at '/'; keep navigation in this app.
+  const scopeUrl = new URL(self.registration.scope);
+  const requested = new URL(data.url || scopeUrl.href, scopeUrl);
+  const target = new URL(scopeUrl.href);
+  target.search = requested.search;
+  target.hash = requested.hash;
+  let targetUrl = target.href;
 
   if (data.type === 'incoming_call' && data.call_id) {
     const url = new URL(targetUrl, self.location.origin);
@@ -175,7 +181,7 @@ self.addEventListener('notificationclick', (event) => {
     });
 
     for (const client of clientsList) {
-      if (!('focus' in client)) continue;
+      if (!('focus' in client) || !client.url.startsWith(self.registration.scope)) continue;
 
       if (data.type === 'incoming_call' && data.call_id && action !== 'open') {
         // Persist the requested action in the URL before relying on the page.
